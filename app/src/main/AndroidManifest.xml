@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 精确闹钟:Android 12+(API 31+)新建/编辑日程后排闹钟需要这个权限。 -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+
+    <!-- 全屏强提醒(闹钟提醒)。Android 14+ 还需要用户在设置页里显式授权,
+         见 FullScreenIntentPermissionHelper。 -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+
+    <!-- 开机后重排闹钟。 -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Android 13+ 发通知需要运行时权限,这里只声明,运行时还要在设置页/首次使用时申请。 -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- CalDAV 同步需要联网。 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!--
+        硬性要求复核(需求文档第2节删除清单):
+        不得声明 RECORD_AUDIO 权限(语音功能已删除)。
+        不得声明任何第三方账号/支付类权限(账单提醒、票务卡片等已删除)。
+    -->
+
+    <application
+        android:name=".CalendarLiteApplication"
+        android:allowBackup="false"
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:theme="@style/Theme.CalendarLite"
+        android:supportsRtl="true">
+
+        <activity
+            android:name=".ui.main.MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ui.edit.EditEventActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.settings.SettingsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.settings.AccountSetupActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.settings.PermissionGuideActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.settings.SyncConflictActivity"
+            android:exported="false" />
+
+        <!-- 全屏强提醒界面:不能被外部应用拉起(exported=false),只能由本应用自己的
+             通知 fullScreenIntent / PendingIntent 触发。 -->
+        <activity
+            android:name=".ui.alarm.FullScreenAlarmActivity"
+            android:exported="false"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance" />
+
+        <!-- 闹钟/提醒触发回调,只接收系统 AlarmManager 的广播和应用内部自己发的广播,
+             不对外部应用开放。 -->
+        <receiver
+            android:name=".alarm.ReminderAlarmReceiver"
+            android:exported="false" />
+
+        <!-- 闹钟通知上"关闭"/"稍后5分钟" action 按钮的处理器,同样只接收本应用自己发的广播。 -->
+        <receiver
+            android:name=".alarm.AlarmActionReceiver"
+            android:exported="false" />
+
+        <!-- 开机 / 系统时间变化 / 时区变化 / 应用升级 后重排闹钟。 -->
+        <receiver
+            android:name=".alarm.RescheduleTriggerReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- CalDAV 定期同步的后台任务由 WorkManager 调度,不需要在 Manifest 里单独声明组件。 -->
+
+    </application>
+
+</manifest>

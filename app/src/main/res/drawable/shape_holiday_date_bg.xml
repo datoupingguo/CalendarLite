@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 取色依据:01-main-month.png 法定节假日格的深蓝底,实测 #0C1830。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/clite_holiday_navy" />
+    <corners android:radius="16dp" />
+</shape>

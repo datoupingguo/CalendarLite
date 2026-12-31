@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 【未验证布局】权限引导页,没有小米日历的对应截图(这是本 App 独有的设置项,
+     不是从小米日历抄的),纯功能性布局,没有视觉打磨。 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="权限引导"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/text_full_screen_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp" />
+    <Button
+        android:id="@+id/button_full_screen_intent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="去开启全屏强提醒权限" />
+
+    <Button
+        android:id="@+id/button_autostart"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="去开启自启动(闹钟依赖后台保活)" />
+
+    <Button
+        android:id="@+id/button_battery_unrestricted"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="去设置电池无限制" />
+
+    <Button
+        android:id="@+id/button_exact_alarm"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="去允许精确闹钟" />
+
+</LinearLayout>

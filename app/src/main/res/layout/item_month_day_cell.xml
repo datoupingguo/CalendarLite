@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 月历网格单元格,颜色已按截图实测值对齐(见 colors.xml 注释里的取色来源),
+     具体 dp 间距数值仍是估算,没有逐像素量过。 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="64dp"
+    android:padding="4dp">
+
+    <FrameLayout
+        android:id="@+id/container_cell"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:gravity="center_horizontal">
+
+            <TextView
+                android:id="@+id/text_date"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="14sp"
+                android:textColor="@color/clite_text_primary" />
+
+            <TextView
+                android:id="@+id/text_lunar_or_holiday"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="9sp"
+                android:textColor="@color/clite_text_secondary"
+                android:layout_marginTop="2dp" />
+
+            <LinearLayout
+                android:id="@+id/container_event_tags"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal"
+                android:layout_marginTop="2dp" />
+        </LinearLayout>
+
+        <View
+            android:id="@+id/view_event_dot"
+            android:layout_width="4dp"
+            android:layout_height="4dp"
+            android:layout_gravity="bottom|end"
+            android:layout_margin="4dp"
+            android:background="@drawable/shape_event_dot"
+            android:visibility="gone" />
+    </FrameLayout>
+
+</FrameLayout>

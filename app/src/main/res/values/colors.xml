@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  视觉设计令牌(同行审查后"按截图精确还原"的产物)。
+
+  这些颜色值是用程序化取色(对截图做像素采样/颜色直方图统计)量出来的真实数值,
+  不是凭印象估的,但也不是从小米日历的资源文件里直接抠出来的——取色对象是你提供的
+  截图(仅供本地对照),数值本身(一组 RGB 数字)不构成可受版权保护的"素材",
+  真正的素材文件(图标、图片)和全部代码依然是本项目自己画、自己写的。
+
+  对照来源(截图文件名):
+  - accent_blue / selected_date_blue:01-main-month.png 选中日期格的蓝色底
+  - surface_dark:01/06/17 等多张截图里反复出现的卡片/输入框深灰背景
+  - holiday_navy:01-main-month.png 法定节假日格子的深蓝底
+  - event_dot_green:01-main-month.png 当日事件圆点
+  - allday_bar_green:09-three-day.png 全天事件横条
+  - current_time_red:09-three-day.png 当前时间红线
+-->
+<resources>
+    <color name="clite_background">#000000</color>
+    <color name="clite_surface_dark">#242424</color>
+    <color name="clite_accent_blue">#4078EF</color>
+    <color name="clite_detail_header_blue">#3171D6</color>
+    <color name="clite_holiday_navy">#0C1830</color>
+    <color name="clite_event_dot_green">#97C15C</color>
+    <color name="clite_allday_bar_green">#344024</color>
+    <color name="clite_timed_event_default">#3E3222</color>
+    <color name="clite_current_time_red">#D33F2F</color>
+    <color name="clite_text_primary">#FFFFFF</color>
+    <color name="clite_text_secondary">#848484</color>
+    <color name="clite_text_faded">#4D4D4D</color>
+</resources>

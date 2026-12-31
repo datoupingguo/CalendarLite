@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 取色依据:01-main-month.png 当日事件圆点实测颜色 #97C15C。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/clite_event_dot_green" />
+</shape>

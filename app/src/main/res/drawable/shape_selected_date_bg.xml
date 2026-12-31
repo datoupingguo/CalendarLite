@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 取色依据:01-main-month.png 选中日期格的蓝色底,实测 #4078EF。圆角数值是估算,未精确量。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/clite_accent_blue" />
+    <corners android:radius="16dp" />
+</shape>

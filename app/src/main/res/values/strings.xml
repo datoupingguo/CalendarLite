@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">CalendarLite</string>
+    <string name="notification_channel_alarm_name">闹钟提醒</string>
+    <string name="notification_channel_alarm_description">全屏强提醒,响铃+震动</string>
+    <string name="notification_channel_normal_name">普通提醒</string>
+    <string name="notification_channel_normal_description">日程的常规通知栏提醒</string>
+</resources>

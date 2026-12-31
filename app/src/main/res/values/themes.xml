@@ -1,0 +1,16 @@
+<resources>
+    <!--
+      深色主题(对照截图,小米日历截的全部是暗色模式,所以精确还原优先做深色主题)。
+      颜色全部引用 colors.xml 里实测的设计令牌,不是系统默认的 Material 配色。
+    -->
+    <style name="Theme.CalendarLite" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="colorPrimary">@color/clite_accent_blue</item>
+        <item name="colorPrimaryDark">@color/clite_background</item>
+        <item name="colorAccent">@color/clite_accent_blue</item>
+        <item name="android:colorBackground">@color/clite_background</item>
+        <item name="colorSurface">@color/clite_surface_dark</item>
+        <item name="android:textColorPrimary">@color/clite_text_primary</item>
+        <item name="android:textColorSecondary">@color/clite_text_secondary</item>
+        <item name="android:windowBackground">@color/clite_background</item>
+    </style>
+</resources>
