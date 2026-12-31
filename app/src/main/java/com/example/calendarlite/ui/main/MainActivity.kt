@@ -23,7 +23,7 @@ import com.example.calendarlite.ui.month.MonthViewFragment
 import com.example.calendarlite.ui.threeday.ThreeDayViewFragment
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.lifecycleScope
+import androidx.lifecycle.lifecycleScope
 
 /**
  * 主界面:底部"月/三日"两个页签切换 Fragment。

@@ -1,7 +1,7 @@
 # CalendarLite 构建说明
 
 > 对应需求文档第7节"构建与交付门槛":换一台机器按本说明应能构建出等价 APK。
-> 本文件内容已按同行审查后的实际代码状态更新(2026-12-31,第四轮复审后)。
+> 本文件内容已按同行审查与 2026-12-31 构建验证后的实际代码状态更新。
 
 ## 环境要求
 
@@ -28,8 +28,18 @@
 ./gradlew lint               # 静态检查,结果需要在交付说明里记录(通过与否都要写)
 ```
 
-**这几条命令本仓库从未真正执行过**——我这边没有 Android/JDK/Gradle 的构建环境,只能把工程结构
-搭成"具备被执行的条件"(Wrapper、proguard-rules.pro 都已经补上),真正跑一次并确认结果必须你在本地做。
+**原始交付包未执行过上述命令**——作者交付时没有 Android/JDK/Gradle 的构建环境。2026-12-31 为生成 APK 首次实际构建时，先修复了 4 处编译错误与 3 个 lint 错误（2 处通知权限显式检查、1 处 AGP 8.7.0 对 `SCHEDULE_EXACT_ALARM` 的已知 lint 误报抑制），随后在以下环境执行并通过：
+
+- 环境：JDK 17.0.21.1、Gradle 8.9、Android SDK Platform 35、Build-Tools 35.0.0
+- `gradle test`：通过（9/9：`RecurrenceEngineTest` 5、`IcsCodecTest` 4）
+- `gradle lint`：通过（0 errors，98 warnings）
+- `gradle assembleDebug`：通过 → `app/build/outputs/apk/debug/app-debug.apk`
+- `gradle assembleRelease`：通过 → `app/build/outputs/apk/release/app-release-unsigned.apk`（未签名，需正式 keystore 才能分发）
+
+发布页附带的 debug APK 包名为 `com.example.calendarlite.debug`、versionCode 2 / versionName 0.2.0，使用 Android Debug 签名，可直接安装测试。
+
+- `app-debug.apk`（7,537,270 字节）SHA256：`8EA55EA0B03F5A0A4803CF919F4FD0332383814E058A4F500FAE764525B4307C`
+- `app-release-unsigned.apk`（5,937,496 字节）SHA256：`73B0BFA1960DB68DE1D26E848C618248E23622070A8CB1625EAF188F007A2DE3`
 
 ## X-CALENDARLITE-ALARM 自定义字段说明(需求文档第5.5节要求)
 

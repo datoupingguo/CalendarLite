@@ -119,7 +119,7 @@ class MonthViewFragment : Fragment() {
                 hasEvents = dayOccurrences.isNotEmpty()
             )
         }
-        monthGridAdapter.submitDays(cells, isExpanded = true)
+        monthGridAdapter.submitDays(cells, expanded = true)
     }
 
     private fun refreshEventList(occurrencesByDate: Map<LocalDate, List<CalendarViewModel.DayOccurrence>>) {

@@ -1,12 +1,16 @@
 package com.example.calendarlite.alarm
 
+import android.Manifest
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.media.AudioAttributes
+import android.content.pm.PackageManager
+import android.media.AudioManager
 import android.media.RingtoneManager
 import android.net.Uri
+import android.os.Build
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -44,7 +48,7 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
         // 铃声震动,连"本来该有的普通通知"都没有,用户不会知道提醒其实触发过。
         // 后台 BroadcastReceiver 没法弹 Toast/对话框,这里能做到的是:把这件事记到
         // 冲突/问题日志里,至少用户下次打开设置页的"同步冲突记录"能看到提醒曾经静默失效过。
-        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+        if (!hasNotificationPermission(context)) {
             val db = com.example.calendarlite.data.AppDatabase.getInstance(context.applicationContext)
             CoroutineScope(Dispatchers.IO).launch {
                 db.syncConflictLogDao().insert(
@@ -137,16 +141,13 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
             .setContentIntent(contentIntent)
             .setOngoing(true) // 闹钟通知不能随手一滑就消失,必须点"关闭"或"稍后"
             .setAutoCancel(false)
-            .setSound(alarmSoundUri, AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ALARM)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .build())
+            .setSound(alarmSoundUri, AudioManager.STREAM_ALARM)
             .setVibrate(longArrayOf(0, 500, 500, 500, 500))
             .addAction(0, "关闭", dismissIntent)
             .addAction(0, "稍后5分钟", snoozeIntent)
             .build()
 
-        NotificationManagerCompat.from(context).notify(notificationId, notification)
+        postNotification(context, notificationId, notification)
     }
 
     private fun showNormalReminderNotification(
@@ -180,6 +181,27 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
             .setAutoCancel(true)
             .build()
 
+        postNotification(context, notificationId, notification)
+    }
+
+    private fun hasNotificationPermission(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return false
+        }
+        return NotificationManagerCompat.from(context).areNotificationsEnabled()
+    }
+
+    private fun postNotification(context: Context, notificationId: Int, notification: android.app.Notification) {
+        // 显式检查运行时权限，既满足 lint 的 MissingPermission 检查，也避免权限被撤销后静默失败。
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
         NotificationManagerCompat.from(context).notify(notificationId, notification)
     }
 }
