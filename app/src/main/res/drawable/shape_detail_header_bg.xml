@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 事件详情卡片头部,只有上面两个角是圆角(卡片整体是"浮在暗色背景上的圆角卡片",
+     不是贴边的整页面板),颜色沿用之前实测的 clite_detail_header_blue。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/clite_detail_header_blue" />
+    <corners android:topLeftRadius="20dp" android:topRightRadius="20dp" />
+</shape>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UI还原修复:选择器(重复/结束重复/提醒)之前都是系统 AlertDialog 的列表/单选/复选框
+     弹窗,和截图里"全屏卡片列表页"完全不一样(05/24/25-*.png)。这个是共用的容器布局——
+     左上角返回箭头 + 大号左对齐标题 + 一个纵向容器,具体的卡片行由各个选择器自己在
+     代码里生成后塞进 container_picker_options(见 PickerCardViews.kt)。 -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/clite_background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <ImageButton
+            android:id="@+id/button_picker_back"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_arrow_back"
+            app:tint="@color/clite_text_primary"
+            android:contentDescription="返回" />
+
+        <TextView
+            android:id="@+id/text_picker_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:textSize="28sp"
+            android:textColor="@color/clite_text_primary" />
+
+        <LinearLayout
+            android:id="@+id/container_picker_options"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginTop="20dp" />
+
+    </LinearLayout>
+</ScrollView>

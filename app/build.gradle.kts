@@ -14,8 +14,9 @@ android {
         minSdk = 26   // 覆盖 HyperOS 2(Redmi K80)没问题
         targetSdk = 35
         // 第三轮复审修复:versionCode 必须随每次交付递增,之前一直没动过。
-        versionCode = 2
-        versionName = "0.2.0"
+        // 本轮(自定义重复/自定义提醒分钟数UI还原)继续递增。
+        versionCode = 10
+        versionName = "0.10.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -43,6 +44,9 @@ android {
 
     buildFeatures {
         viewBinding = true
+        // 设置页还原新增:"关于日历"对话框要显示版本号,需要 BuildConfig.VERSION_NAME/
+        // VERSION_CODE——AGP 8.x 默认关闭 BuildConfig 生成,这里显式打开。
+        buildConfig = true
     }
 }
 
@@ -59,7 +63,8 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("androidx.viewpager2:viewpager2:1.1.0") // 事件详情弹层左右滑动切天用
-    implementation("androidx.fragment:fragment-ktx:1.8.5") // MonthViewFragment/ThreeDayViewFragment 用到 by viewModels{}
+    implementation("androidx.fragment:fragment-ktx:1.8.5") // MonthViewFragment 用到 by viewModels{}
+    // 应用需求变更:三日视图已整体删除,不再保留(ThreeDayViewFragment/ThreeDayGridView 等)。
 
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")

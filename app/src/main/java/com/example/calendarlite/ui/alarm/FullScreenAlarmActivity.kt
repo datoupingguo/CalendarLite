@@ -68,8 +68,16 @@ class FullScreenAlarmActivity : AppCompatActivity() {
         currentNotificationId = notificationId
 
         findViewById<TextView>(R.id.text_alarm_title).text = title ?: ""
-        findViewById<TextView>(R.id.text_alarm_time).text =
-            intent.getStringExtra(AlarmExtras.OCCURRENCE_DATE_TIME) ?: ""
+        // 真机测试报告修复:之前这里直接把 LocalDateTime.toString() 的原始 ISO 字符串
+        // (如 "2027-01-01T09:45")塞进 TextView,没有本地化格式化。改成按常见的
+        // "yyyy年M月d日 HH:mm" 展示。
+        val occurrenceDateTime = intent.getStringExtra(AlarmExtras.OCCURRENCE_DATE_TIME)
+        findViewById<TextView>(R.id.text_alarm_time).text = try {
+            java.time.LocalDateTime.parse(occurrenceDateTime)
+                .format(java.time.format.DateTimeFormatter.ofPattern("yyyy年M月d日 HH:mm"))
+        } catch (e: Exception) {
+            occurrenceDateTime ?: ""
+        }
 
         // 没有标题说明不是一次真实的闹钟触发(比如被意外以空 Intent 启动),不要开始响铃。
         if (!title.isNullOrBlank()) {

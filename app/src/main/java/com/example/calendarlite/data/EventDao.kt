@@ -173,6 +173,15 @@ interface EventDao {
             hardDeleteEvent(event.id)
         }
     }
+
+    /**
+     * 真机测试报告修复(P0):用户配置 Radicale 账户之前,本地新建的日程 calendarAccountId
+     * 是 null(允许纯本地使用,不强制先配账户)。这些"孤儿事件"在用户之后配置好账户时,
+     * 需要一次性批量挂到这个账户上,并重新标记为 localDirty=1,这样下一次同步才会真的把
+     * 它们推送上去——不然它们会永远停留在"保存成功但从没同步过"的状态。
+     */
+    @Query("UPDATE events SET calendarAccountId = :accountId, localDirty = 1 WHERE calendarAccountId IS NULL AND isDeleted = 0")
+    suspend fun attachOrphanEventsToAccount(accountId: String)
 }
 
 @Dao

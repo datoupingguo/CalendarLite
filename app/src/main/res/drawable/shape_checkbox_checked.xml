@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 提醒设置里复选框选中的状态:蓝色实心圆底 + 白色打勾,打勾用 Drawable 叠加在
+     ImageView 上(见 PickerCardViews.kt),这里只提供圆底。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/clite_accent_blue" />
+</shape>

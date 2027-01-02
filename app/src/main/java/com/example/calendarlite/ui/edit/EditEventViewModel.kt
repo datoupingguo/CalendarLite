@@ -152,11 +152,11 @@ class EditEventViewModel(
             _saveResult.value = Result.failure(IllegalArgumentException("标题不能为空"))
             return
         }
+        // 真机测试报告修复(P0):之前这里强制要求先配置好 Radicale 账户才能保存,
+        // 导致 App 不能单独当本地日历用。现在改成允许 accountId 为 null——本地先存着,
+        // 等用户之后在设置里配置账户时,EventDao.attachOrphanEventsToAccount 会把这些
+        // 事件一次性挂到账户上,从下一次同步开始参与推送。
         val accountId = calendarAccountId
-        if (accountId == null) {
-            _saveResult.value = Result.failure(IllegalStateException("还没有配置日历账户(Radicale),请先在设置里完成账户配置"))
-            return
-        }
 
         // D3:结束时间不早于开始时间的校验/自动顺延,不许保存一个倒置或零长度的事件。
         val normalizedEnd = if (!state.end.isAfter(state.start)) {

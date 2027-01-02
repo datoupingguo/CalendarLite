@@ -1,16 +1,12 @@
 package com.example.calendarlite.alarm
 
-import android.Manifest
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.media.AudioManager
+import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.net.Uri
-import android.os.Build
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -48,7 +44,7 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
         // 铃声震动,连"本来该有的普通通知"都没有,用户不会知道提醒其实触发过。
         // 后台 BroadcastReceiver 没法弹 Toast/对话框,这里能做到的是:把这件事记到
         // 冲突/问题日志里,至少用户下次打开设置页的"同步冲突记录"能看到提醒曾经静默失效过。
-        if (!hasNotificationPermission(context)) {
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) {
             val db = com.example.calendarlite.data.AppDatabase.getInstance(context.applicationContext)
             CoroutineScope(Dispatchers.IO).launch {
                 db.syncConflictLogDao().insert(
@@ -141,13 +137,16 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
             .setContentIntent(contentIntent)
             .setOngoing(true) // 闹钟通知不能随手一滑就消失,必须点"关闭"或"稍后"
             .setAutoCancel(false)
-            .setSound(alarmSoundUri, AudioManager.STREAM_ALARM)
+            .setSound(alarmSoundUri, AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build())
             .setVibrate(longArrayOf(0, 500, 500, 500, 500))
             .addAction(0, "关闭", dismissIntent)
             .addAction(0, "稍后5分钟", snoozeIntent)
             .build()
 
-        postNotification(context, notificationId, notification)
+        NotificationManagerCompat.from(context).notify(notificationId, notification)
     }
 
     private fun showNormalReminderNotification(
@@ -181,27 +180,6 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
             .setAutoCancel(true)
             .build()
 
-        postNotification(context, notificationId, notification)
-    }
-
-    private fun hasNotificationPermission(context: Context): Boolean {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
-            PackageManager.PERMISSION_GRANTED
-        ) {
-            return false
-        }
-        return NotificationManagerCompat.from(context).areNotificationsEnabled()
-    }
-
-    private fun postNotification(context: Context, notificationId: Int, notification: android.app.Notification) {
-        // 显式检查运行时权限，既满足 lint 的 MissingPermission 检查，也避免权限被撤销后静默失败。
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
-            PackageManager.PERMISSION_GRANTED
-        ) {
-            return
-        }
         NotificationManagerCompat.from(context).notify(notificationId, notification)
     }
 }
@@ -217,5 +195,10 @@ const val ReminderAlarmReceiver_NOTIFICATION_ID_EXTRA = "extra_notification_id_f
  */
 object NotificationChannels {
     const val ALARM_CHANNEL_ID = "calendarlite_alarm_v2"
-    const val NORMAL_CHANNEL_ID = "calendarlite_normal"
+    // 真机测试报告修复(P1):同上面闹钟渠道同样的坑——Android 8.0+ 的通知渠道重要度是
+    // "创建时定死,之后代码改了也不生效"的。测试用的 Note7 已经用旧 ID 创建过一次
+    // IMPORTANCE_DEFAULT 的普通提醒渠道,如果不换新 ID,即使上面把代码改成 IMPORTANCE_HIGH,
+    // 这台设备上的普通提醒也不会真的变重要。换成带版本号的新 ID,强制所有设备(不管装过
+    // 哪个旧版本)下次启动都创建一个全新的、真正 IMPORTANCE_HIGH 的渠道。
+    const val NORMAL_CHANNEL_ID = "calendarlite_normal_v2"
 }

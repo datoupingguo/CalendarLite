@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 事件详情卡片下方的编辑/删除圆形按钮背景,对照截图里那种半透明深灰圆底。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/clite_surface_dark" />
+</shape>

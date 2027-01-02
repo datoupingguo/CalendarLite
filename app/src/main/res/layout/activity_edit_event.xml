@@ -1,10 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 【未验证布局】新建/编辑日程页,字段顺序按截图确认过,具体间距/字号/颜色是估算值。
+<!-- UI还原修复:新建/编辑日程页按截图(03/17/18/19/20/21-*.png)重做。
+     之前标题是和关闭/保存图标挤在同一行的小字,现在改成按截图那样——上面一行只有
+     关闭/保存图标,标题单独占一行、大字左对齐。
+     类型切换从"四个横排文字按钮"改成按截图的"图标+文字"四列样式,图标是自己画的
+     通用符号(复选框/蛋糕/书签/五角星),不是从小米日历扒的图片素材。
+     间距/字号/颜色精确值仍是估算,没有逐像素量过;没有做顶栏随滚动收缩成小标题的
+     那种高级交互(CollapsingToolbar 效果),这个标记为未实现,不是疏漏。
      刻意没有语音悬浮按钮、没有"邀请对象"输入框(两者都已确认删除)。 -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/clite_background">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -12,6 +19,7 @@
         android:orientation="vertical"
         android:padding="16dp">
 
+        <!-- 固定的关闭/保存图标行,标题不在这一行里(对照截图,大标题单独一行)。 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -24,16 +32,10 @@
                 android:layout_height="40dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@android:drawable/ic_menu_close_clear_cancel"
+                app:tint="@color/clite_text_primary"
                 android:contentDescription="关闭" />
 
-            <TextView
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_height="wrap_content"
-                android:text="创建日程"
-                android:textSize="18sp"
-                android:gravity="center"
-                android:textStyle="bold" />
+            <View android:layout_width="0dp" android:layout_weight="1" android:layout_height="1dp" />
 
             <ImageButton
                 android:id="@+id/button_confirm"
@@ -41,123 +43,185 @@
                 android:layout_height="40dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@android:drawable/ic_menu_save"
+                app:tint="@color/clite_text_primary"
                 android:contentDescription="保存" />
         </LinearLayout>
 
-        <!-- 类型切换(日程/生日/纪念日/倒数日)。【简化】先用普通按钮占位,
-             没有做成截图里那种圆角分段控件的精确视觉样式。 -->
-        <com.google.android.material.button.MaterialButtonToggleGroup
-            android:id="@+id/toggle_event_type"
-            android:layout_width="match_parent"
+        <TextView
+            android:id="@+id/text_edit_event_title"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            app:singleSelection="true">
+            android:text="创建日程"
+            android:textSize="28sp"
+            android:textColor="@color/clite_text_primary" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_type_schedule"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_height="wrap_content"
-                android:text="日程" />
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_type_birthday"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_height="wrap_content"
-                android:text="生日" />
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_type_anniversary"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_height="wrap_content"
-                android:text="纪念日" />
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_type_countdown"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_height="wrap_content"
-                android:text="倒数日" />
-        </com.google.android.material.button.MaterialButtonToggleGroup>
+        <!-- 类型切换(日程/生日/纪念日/倒数日):图标+文字四列,选中态图标/文字变强调蓝。 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="20dp">
+
+            <LinearLayout android:id="@+id/column_type_schedule" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center"
+                android:background="?attr/selectableItemBackground">
+                <ImageView android:id="@+id/icon_type_schedule" android:layout_width="24dp" android:layout_height="24dp"
+                    android:src="@drawable/ic_type_schedule" />
+                <TextView android:id="@+id/label_type_schedule" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" android:text="日程" android:textSize="13sp" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/column_type_birthday" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center"
+                android:background="?attr/selectableItemBackground">
+                <ImageView android:id="@+id/icon_type_birthday" android:layout_width="24dp" android:layout_height="24dp"
+                    android:src="@drawable/ic_type_birthday" />
+                <TextView android:id="@+id/label_type_birthday" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" android:text="生日" android:textSize="13sp" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/column_type_anniversary" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center"
+                android:background="?attr/selectableItemBackground">
+                <ImageView android:id="@+id/icon_type_anniversary" android:layout_width="24dp" android:layout_height="24dp"
+                    android:src="@drawable/ic_type_anniversary" />
+                <TextView android:id="@+id/label_type_anniversary" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" android:text="纪念日" android:textSize="13sp" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/column_type_countdown" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center"
+                android:background="?attr/selectableItemBackground">
+                <ImageView android:id="@+id/icon_type_countdown" android:layout_width="24dp" android:layout_height="24dp"
+                    android:src="@drawable/ic_type_countdown" />
+                <TextView android:id="@+id/label_type_countdown" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" android:text="倒数日" android:textSize="13sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="12dp"
+            android:background="@color/clite_text_faded" />
 
         <EditText
             android:id="@+id/input_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/shape_input_pill_bg"
+            android:padding="16dp"
             android:hint="请输入事件标题"
+            android:textColorHint="@color/clite_text_secondary"
+            android:textColor="@color/clite_text_primary"
             android:textSize="16sp" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="20dp"
             android:gravity="center_vertical">
-            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="全天事件" />
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:text="全天事件" android:textColor="@color/clite_text_primary" android:textSize="16sp" />
             <com.google.android.material.switchmaterial.SwitchMaterial
                 android:id="@+id/switch_all_day"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content" />
         </LinearLayout>
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
-            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="开始时间" />
-            <TextView android:id="@+id/text_start_time" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+            android:layout_marginTop="16dp" android:gravity="center_vertical">
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:text="开始时间" android:textColor="@color/clite_text_primary" android:textSize="16sp" />
+            <TextView android:id="@+id/text_start_time" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="@color/clite_text_secondary" android:textSize="16sp" />
         </LinearLayout>
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
-            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="结束时间" />
-            <TextView android:id="@+id/text_end_time" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+            android:layout_marginTop="16dp" android:gravity="center_vertical">
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:text="结束时间" android:textColor="@color/clite_text_primary" android:textSize="16sp" />
+            <TextView android:id="@+id/text_end_time" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="@color/clite_text_secondary" android:textSize="16sp" />
         </LinearLayout>
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
-            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="重复" />
-            <TextView android:id="@+id/text_recurrence" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+            android:layout_marginTop="16dp" android:gravity="center_vertical">
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:text="重复" android:textColor="@color/clite_text_primary" android:textSize="16sp" />
+            <TextView android:id="@+id/text_recurrence" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="@color/clite_text_secondary" android:textSize="16sp" />
         </LinearLayout>
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
-            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="提醒" />
-            <TextView android:id="@+id/text_reminder" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="16dp"
+            android:background="@color/clite_text_faded" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+            android:layout_marginTop="16dp" android:gravity="center_vertical">
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:text="提醒" android:textColor="@color/clite_text_primary" android:textSize="16sp" />
+            <TextView android:id="@+id/text_reminder" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="@color/clite_text_secondary" android:textSize="16sp" />
         </LinearLayout>
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp" android:gravity="center_vertical">
-            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="闹钟提醒" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+            android:layout_marginTop="16dp" android:gravity="center_vertical">
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:text="闹钟提醒" android:textColor="@color/clite_text_primary" android:textSize="16sp" />
             <com.google.android.material.switchmaterial.SwitchMaterial
                 android:id="@+id/switch_alarm_reminder"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content" />
         </LinearLayout>
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
-            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="日历账户" />
-            <TextView android:id="@+id/text_calendar_account" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="16dp"
+            android:background="@color/clite_text_faded" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+            android:layout_marginTop="16dp" android:gravity="center_vertical">
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:text="日历账户" android:textColor="@color/clite_text_primary" android:textSize="16sp" />
+            <TextView android:id="@+id/text_calendar_account" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="@color/clite_text_secondary" android:textSize="16sp" />
         </LinearLayout>
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
-            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="时区" />
-            <TextView android:id="@+id/text_timezone" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+            android:layout_marginTop="16dp" android:gravity="center_vertical">
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:text="时区" android:textColor="@color/clite_text_primary" android:textSize="16sp" />
+            <TextView android:id="@+id/text_timezone" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="@color/clite_text_secondary" android:textSize="16sp" />
         </LinearLayout>
+
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="16dp"
+            android:background="@color/clite_text_faded" />
+
+        <!-- 没有"邀请对象"输入框(已确认删除)。 -->
 
         <EditText
             android:id="@+id/input_location"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="地点" />
+            android:layout_marginTop="16dp"
+            android:background="@drawable/shape_input_pill_bg"
+            android:padding="16dp"
+            android:hint="请输入地点"
+            android:textColorHint="@color/clite_text_secondary"
+            android:textColor="@color/clite_text_primary" />
 
         <EditText
             android:id="@+id/input_note"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="备注"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="24dp"
+            android:background="@drawable/shape_input_pill_bg"
+            android:padding="16dp"
+            android:hint="请输入备注"
+            android:textColorHint="@color/clite_text_secondary"
+            android:textColor="@color/clite_text_primary"
             android:minLines="2" />
 
-        <!-- 没有「邀请对象」输入框(已确认删除)。 -->
         <!-- 没有语音悬浮按钮(硬性删除清单,语音功能全部不要)。 -->
 
     </LinearLayout>

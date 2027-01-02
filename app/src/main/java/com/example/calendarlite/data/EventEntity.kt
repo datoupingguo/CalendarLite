@@ -34,8 +34,12 @@ data class EventEntity(
     val location: String = "",
     val note: String = "",
 
-    /** 所属日历账户,对应 CalendarAccountEntity.id。本项目固定指向 Radicale 的"Muse提醒"。 */
-    val calendarAccountId: String,
+e 的"Muse提醒"。
+     *  真机测试报告修复:之前这个字段是非空的,导致用户必须先在设置里配置好 Radicale
+     *  账户才能保存任何日程,App 不能单独当本地日历用。现在改成可空——本地新建时如果
+     *  还没配置账户就先存 null,等用户之后在设置里配置账户时,再把这些"孤儿事件"一次性
+     *  批量挂到新账户上(见 EventDao.attachOrphanEventsToAccount)。 */
+    val calendarAccountId: String?,
 
     // ---- 重复规则(持久化字段,运行时会转换成 recurrence.RecurrenceRule) ----
     val recurrenceType: RecurrenceType = RecurrenceType.NONE,

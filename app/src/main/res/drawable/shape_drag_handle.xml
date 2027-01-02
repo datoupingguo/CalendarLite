@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 月历网格和事件列表之间的拖拽手柄(纯视觉,对照截图里网格下方那条小灰条)。
+     真正的拖拽展开/收起手势还没接,这里先只做外观,手势交互留给后续批次
+     (见 README"当前已知缺口")。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/clite_text_secondary" />
+    <corners android:radius="2dp" />
+</shape>

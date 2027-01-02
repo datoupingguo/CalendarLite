@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- UI还原修复:加上左右 padding + clipToPadding=false,让相邻页面的卡片边缘能露出来一点
+     (对照截图里滑动卡片时屏幕左右能看到相邻卡片的一条边),配合 PageTransformer
+     在 EventDetailPagerBottomSheet.kt 里把页面之间的间距撑开,避免相邻卡片贴在一起。 -->
 <androidx.viewpager2.widget.ViewPager2 xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/pager_event_detail"
     android:layout_width="match_parent"
-    android:layout_height="500dp" />
+    android:layout_height="620dp"
+    android:clipToPadding="false"
+    android:clipChildren="false"
+    android:paddingStart="24dp"
+    android:paddingEnd="24dp" />

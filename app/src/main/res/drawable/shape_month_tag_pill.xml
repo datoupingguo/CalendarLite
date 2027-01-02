@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 真机测试/UI还原修复:月历展开态事件标签之前是裸 TextView、无背景,和截图里
+     "彩色小胶囊"完全不一样。小米原版的胶囊颜色是按事件分类(日程来源/颜色标签)区分的,
+     本项目目前的数据模型没有"事件分类颜色"这个概念(只有固定一个 Radicale 账户、
+     没有颜色标签字段),没法做到按分类真实还原色值,所以这里统一用一个颜色
+     (@color/clite_timed_event_default,三日视图已经实测取用过的同一个默认事件色块颜色)
+     做成圆角胶囊,先把"胶囊"这个形状还原对,颜色分类留给后续有了事件颜色字段之后再接。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/clite_timed_event_default" />
+    <corners android:radius="4dp" />
+</shape>

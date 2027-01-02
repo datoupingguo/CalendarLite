@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 标题/地点/备注输入框的圆角深灰底胶囊,对照截图里的"请输入事件标题"输入框。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/clite_surface_dark" />
+    <corners android:radius="12dp" />
+</shape>

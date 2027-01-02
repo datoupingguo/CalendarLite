@@ -47,7 +47,12 @@ class AlarmActionReceiver : BroadcastReceiver() {
                 // 恒为 true,但显式传递而不是依赖默认值,避免以后给普通通知也加"稍后"
                 // 按钮时悄悄出 bug)。
                 val isAlarmReminder = intent.getBooleanExtra(AlarmExtras.IS_ALARM_REMINDER, true)
-                AlarmScheduler(context.applicationContext).scheduleSnooze(eventId, reminderId, title, isAlarmReminder)
+                // 设置页还原:稍后提醒的时长从写死的 5 分钟改成读取设置页"默认稍后提醒时间"
+                // (AppSettings.getDefaultSnoozeMinutes),默认值仍是 5 分钟,行为不变。
+                val snoozeMinutes = com.example.calendarlite.data.AppSettings
+                    .getDefaultSnoozeMinutes(context.applicationContext).toLong()
+                AlarmScheduler(context.applicationContext)
+                    .scheduleSnooze(eventId, reminderId, title, isAlarmReminder, snoozeMinutes)
             }
         }
     }

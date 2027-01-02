@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "生日"类型图标:自己画的通用"蛋糕+蜡烛"符号,不是从小米日历扒的图片素材。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M12,6c1.11,0 2,-0.89 2,-2c0,-0.55 -0.22,-1.05 -0.59,-1.41L12,1.17l-1.41,1.41C10.22,2.95 10,3.45 10,4C10,5.11 10.89,6 12,6z M16.6,8.99c-0.18,-0.01 -0.35,0.07 -0.46,0.22L12,14l-4.14,-4.79c-0.11,-0.15 -0.28,-0.23 -0.46,-0.22C5.94,9.07 4,11.06 4,13.5V18c0,1.1 0.9,2 2,2h12c1.1,0 2,-0.9 2,-2v-4.5C20,11.06 18.06,9.07 16.6,8.99z" />
+</vector>

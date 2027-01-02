@@ -22,7 +22,7 @@ object EventDetailDateFormatter {
 
         val startTime = occurrenceStart.toLocalTime().format(timeFormatter).replace("AM", "上午").replace("PM", "下午")
         val endTime = occurrenceEnd.toLocalTime().format(timeFormatter).replace("AM", "上午").replace("PM", "下午")
-        return "$dayLabel ${startTime}至${endTime}"
+        return "$dayLabel $startTime至$endTime"
     }
 
     private fun relativeDayLabel(date: LocalDate): String {

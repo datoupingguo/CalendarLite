@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 选择器里多选复选框组(如提醒设置)外面那一整张大圆角卡片的背景,内部各行之间
+     没有分隔线,靠 padding 区分(对照 25-reminder-picker.png)。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/clite_surface_dark" />
+    <corners android:radius="16dp" />
+</shape>

@@ -5,6 +5,8 @@ import android.app.TimePickerDialog
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.View
+import android.widget.ImageView
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
@@ -13,7 +15,6 @@ import androidx.lifecycle.ViewModelProvider
 import com.example.calendarlite.R
 import com.example.calendarlite.data.AppDatabase
 import com.example.calendarlite.data.EventType
-import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.switchmaterial.SwitchMaterial
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -82,7 +83,12 @@ class EditEventActivity : AppCompatActivity() {
     private lateinit var timeZoneText: TextView
     private lateinit var locationInput: EditText
     private lateinit var noteInput: EditText
-    private lateinit var typeToggleGroup: MaterialButtonToggleGroup
+
+    // UI还原修复:类型切换从 MaterialButtonToggleGroup(横排文字按钮)改成按截图的
+    // "图标+文字"四列样式,这里换成手动维护的列表,而不是某个现成控件的选中态。
+    private lateinit var typeColumns: List<Pair<EventType, View>>
+    private lateinit var typeIcons: Map<EventType, ImageView>
+    private lateinit var typeLabels: Map<EventType, TextView>
 
     private fun bindViews() {
         titleInput = findViewById(R.id.input_title)
@@ -96,22 +102,41 @@ class EditEventActivity : AppCompatActivity() {
         timeZoneText = findViewById(R.id.text_timezone)
         locationInput = findViewById(R.id.input_location)
         noteInput = findViewById(R.id.input_note)
-        typeToggleGroup = findViewById(R.id.toggle_event_type)
 
         calendarAccountText.text = "Muse提醒" // 固定展示,本项目只有这一个 Radicale 账户
 
-        typeToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (!isChecked) return@addOnButtonCheckedListener
-            val type = when (checkedId) {
-                R.id.btn_type_schedule -> EventType.SCHEDULE
-                R.id.btn_type_birthday -> EventType.BIRTHDAY
-                R.id.btn_type_anniversary -> EventType.ANNIVERSARY
-                R.id.btn_type_countdown -> EventType.COUNTDOWN
-                else -> EventType.SCHEDULE
+        // 真机测试报告修复:页面标题之前在布局里写死"创建日程",编辑已有事件时也显示这个,
+        // 容易让人误以为点的是"新建"而不是"编辑"。这里按是不是编辑模式动态设置。
+        findViewById<TextView>(R.id.text_edit_event_title)?.text = if (intent.getStringExtra(EXTRA_EVENT_ID) != null) {
+            "编辑日程"
+        } else {
+            "创建日程"
+        }
+
+        typeColumns = listOf(
+            EventType.SCHEDULE to findViewById<View>(R.id.column_type_schedule),
+            EventType.BIRTHDAY to findViewById<View>(R.id.column_type_birthday),
+            EventType.ANNIVERSARY to findViewById<View>(R.id.column_type_anniversary),
+            EventType.COUNTDOWN to findViewById<View>(R.id.column_type_countdown)
+        )
+        typeIcons = mapOf(
+            EventType.SCHEDULE to findViewById(R.id.icon_type_schedule),
+            EventType.BIRTHDAY to findViewById(R.id.icon_type_birthday),
+            EventType.ANNIVERSARY to findViewById(R.id.icon_type_anniversary),
+            EventType.COUNTDOWN to findViewById(R.id.icon_type_countdown)
+        )
+        typeLabels = mapOf(
+            EventType.SCHEDULE to findViewById(R.id.label_type_schedule),
+            EventType.BIRTHDAY to findViewById(R.id.label_type_birthday),
+            EventType.ANNIVERSARY to findViewById(R.id.label_type_anniversary),
+            EventType.COUNTDOWN to findViewById(R.id.label_type_countdown)
+        )
+        typeColumns.forEach { (type, column) ->
+            column.setOnClickListener {
+                // 修复:之前直接 viewModel.update{it.copy(type=type)},绕开了 changeType 方法,
+                // 生日/纪念日自动套用"每年重复"的逻辑永远不会生效。现在真正调用它。
+                viewModel.changeType(type)
             }
-            // 修复:之前这里直接 viewModel.update{it.copy(type=type)},绕开了 changeType 方法,
-            // 生日/纪念日自动套用"每年重复"的逻辑永远不会生效。
-            viewModel.changeType(type)
         }
 
         findViewById<android.view.View>(R.id.button_close).setOnClickListener { finish() }
@@ -178,21 +203,27 @@ class EditEventActivity : AppCompatActivity() {
         }
     }
 
+    /** 把四个类型列里,当前选中类型对应的图标+文字变成强调蓝,其余的恢复默认颜色。 */
+    private fun applyTypeSelection(selected: EventType) {
+        val accentColor = getColor(R.color.clite_accent_blue)
+        val defaultColor = getColor(R.color.clite_text_primary)
+        for (type in typeIcons.keys) {
+            val isSelected = type == selected
+            val color = if (isSelected) accentColor else defaultColor
+            typeIcons[type]?.setColorFilter(color)
+            typeLabels[type]?.setTextColor(color)
+        }
+    }
+
     private fun observeState() {
         viewModel.formState.observe(this) { state ->
             isApplyingStateToViews = true
             try {
                 if (titleInput.text.toString() != state.title) titleInput.setText(state.title)
                 allDaySwitch.isChecked = state.isAllDay
-                val targetButtonId = when (state.type) {
-                    EventType.SCHEDULE -> R.id.btn_type_schedule
-                    EventType.BIRTHDAY -> R.id.btn_type_birthday
-                    EventType.ANNIVERSARY -> R.id.btn_type_anniversary
-                    EventType.COUNTDOWN -> R.id.btn_type_countdown
-                }
-                if (typeToggleGroup.checkedButtonId != targetButtonId) {
-                    typeToggleGroup.check(targetButtonId)
-                }
+                // UI还原修复:原来的 MaterialButtonToggleGroup 选中态换成了手动给图标+文字
+                // 着色,这里改成按当前类型把对应列高亮成强调蓝、其余列恢复成默认灰/白。
+                applyTypeSelection(state.type)
                 startTimeText.text = state.start.format(displayFormatter)
                 endTimeText.text = state.end.format(displayFormatter)
                 recurrenceText.text = recurrenceSummaryText(state.recurrenceRule)

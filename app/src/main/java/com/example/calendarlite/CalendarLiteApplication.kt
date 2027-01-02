@@ -57,7 +57,12 @@ class CalendarLiteApplication : Application() {
         val normalChannel = NotificationChannel(
             NotificationChannels.NORMAL_CHANNEL_ID,
             getString(R.string.notification_channel_normal_name),
-            NotificationManager.IMPORTANCE_DEFAULT
+            // 真机测试报告修复(P1):之前用 IMPORTANCE_DEFAULT,在 MIUI 11 上被系统的通知
+            // 重要性自适应学习直接归进了"不重要通知"分组、完全没有横幅,用户很容易漏看。
+            // 改成 IMPORTANCE_HIGH 换取正常弹出横幅/声音。注意这里只提通道重要度,不像闹钟
+            // 通道那样 setBypassDnd(true)、不强制拉起全屏 Activity——保留"普通提醒"和"闹钟
+            // 强提醒"的区分,只是让普通提醒不容易被系统直接判定为不重要。
+            NotificationManager.IMPORTANCE_HIGH
         ).apply {
             description = getString(R.string.notification_channel_normal_description)
         }

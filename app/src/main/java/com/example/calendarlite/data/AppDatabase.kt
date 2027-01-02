@@ -23,8 +23,11 @@ import com.example.calendarlite.sync.RawPreservedEventEntity
         SyncConflictLogEntity::class,
         RawPreservedEventEntity::class
     ],
-    version = 2, // 第二轮复审修复:表结构在 version=1 发布之后又加了字段/新表,必须升版本号,
-                 // 否则已经装过旧版 APK 的设备覆盖安装会因为 schema identity hash 不匹配直接崩溃。
+    version = 3, // 真机测试报告修复:EventEntity.calendarAccountId 从 NOT NULL 改成可空
+                 // (允许纯本地使用、不强制先配账户),这也是表结构变化,必须继续升版本号,
+                 // 仍然走 fallbackToDestructiveMigration(),这是已知未解决的缺口,见 README。
+                 // (第二轮复审修复留下的说明:表结构在 version=1 发布之后又加了字段/新表,必须升版本号,
+                 // 否则已经装过旧版 APK 的设备覆盖安装会因为 schema identity hash 不匹配直接崩溃。)
     exportSchema = true
 )
 @TypeConverters(Converters::class)

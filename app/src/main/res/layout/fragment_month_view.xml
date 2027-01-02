@@ -1,21 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 【未验证布局】月历页:上半屏月历网格 + 下半屏事件列表,按截图大致比例(上半屏约占主要区域,
-     下半屏可拖拽面板)简化成固定上下两段,没有接拖拽展开/收起的手势交互。 -->
+<!-- 月历页:顶部 ViewPager2 实现左右滑动翻月(每页一个月的网格,之前月份是写死
+     YearMonth.now()、完全不能翻页的),下方拖拽手柄(暂时只是视觉样式,展开/收起的
+     拖拽手势仍未接)+ 事件列表面板。 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:background="@color/clite_background">
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recycler_month_grid"
+    <!-- UI还原修复:之前完全没有这一行——对照截图,网格上方固定有一行"一二三四五六日"
+         星期表头,不随翻月变化。这里用静态的 7 等分 TextView,而不是放进 ViewPager2
+         的每一页里重复画(周起始日固定周一,是后续批次"周起始日设置"功能接入前的
+         默认值,不是漏做)。 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp">
+
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:gravity="center" android:text="一" android:textColor="@color/clite_text_primary" android:textSize="13sp" />
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:gravity="center" android:text="二" android:textColor="@color/clite_text_primary" android:textSize="13sp" />
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:gravity="center" android:text="三" android:textColor="@color/clite_text_primary" android:textSize="13sp" />
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:gravity="center" android:text="四" android:textColor="@color/clite_text_primary" android:textSize="13sp" />
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:gravity="center" android:text="五" android:textColor="@color/clite_text_primary" android:textSize="13sp" />
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:gravity="center" android:text="六" android:textColor="@color/clite_text_primary" android:textSize="13sp" />
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:gravity="center" android:text="日" android:textColor="@color/clite_text_primary" android:textSize="13sp" />
+    </LinearLayout>
+
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/pager_month"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="3" />
 
+    <!-- 对照截图:网格和事件列表之间有一条小灰条,暗示"可拖拽展开/收起"。 -->
     <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="?android:attr/listDivider" />
+        android:layout_width="36dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/shape_drag_handle" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_event_list"

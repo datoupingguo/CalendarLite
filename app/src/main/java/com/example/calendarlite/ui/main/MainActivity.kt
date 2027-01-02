@@ -5,11 +5,13 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.view.Gravity
+import android.widget.PopupMenu
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.fragment.app.Fragment
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
@@ -20,14 +22,20 @@ import com.example.calendarlite.ui.detail.EventDetailPagerBottomSheet
 import com.example.calendarlite.ui.edit.EditEventActivity
 import com.example.calendarlite.ui.settings.SettingsActivity
 import com.example.calendarlite.ui.month.MonthViewFragment
-import com.example.calendarlite.ui.threeday.ThreeDayViewFragment
-import com.google.android.material.bottomnavigation.BottomNavigationView
 import kotlinx.coroutines.launch
-import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.lifecycleScope
 
 /**
- * 主界面:底部"月/三日"两个页签切换 Fragment。
- * 右下角悬浮"+"新建日程已接通;顶部"⋮"更多菜单(搜索等入口)仍未接,留给后续批次。
+ * 主界面:应用需求变更后只保留月历视图,不再有"月/三日"页签切换——
+ * 打开 App 直接显示月历视图,底部导航栏(连同"月"本身的标签和图标)已经去掉。
+ * 三日视图相关的代码(ThreeDayViewFragment/ThreeDayGridView/对应布局和图标)
+ * 已经按要求整个删除,不是只隐藏入口。
+ *
+ * UI还原修复(更早批次):顶栏从"只有一个设置齿轮图标"重做成按截图还原的
+ * "年/月标题(+相对天数提示) + 新建 + 更多菜单"。新建日程的入口在顶栏"+"——
+ * 小米日历原版没有底部悬浮"+"按钮,之前加的是凭印象加的,已去掉。
+ * "更多"菜单里的"搜索日程/日期跳转/日期推算"目前还没做,点击会如实提示暂未实现,
+ * 不是装作能用却什么都不做;"设置"是真的可以点。
  *
  * 同行审查修复记录:
  * - B1:Android 13+ 首次启动时请求 POST_NOTIFICATIONS 运行时权限,拒绝后给出明确提示,
@@ -42,6 +50,9 @@ class MainActivity : AppCompatActivity() {
         const val EXTRA_OPEN_EVENT_ID = "extra_open_event_id"
     }
 
+    /** 月历页设置这个回调,告诉"回到今天"悬浮按钮点击之后具体要做什么。 */
+    var jumpToTodayAction: (() -> Unit)? = null
+
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -54,34 +65,67 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        val bottomNav = findViewById<BottomNavigationView>(R.id.bottom_nav)
-        bottomNav.setOnItemSelectedListener { item ->
-            val fragment: Fragment = when (item.itemId) {
-                R.id.nav_month -> MonthViewFragment()
-                R.id.nav_three_day -> ThreeDayViewFragment()
-                else -> return@setOnItemSelectedListener false
-            }
+        // 应用需求变更:不再需要底部"月/三日"页签切换,App 只有月历视图这一个页面,
+        // 直接把它放进 fragment_container,只在第一次创建时放(避免配置变化重建
+        // Activity 时重复 add 一个新的 Fragment 实例)。
+        if (savedInstanceState == null) {
             supportFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container, fragment)
+                .replace(R.id.fragment_container, MonthViewFragment())
                 .commit()
-            true
         }
 
-        findViewById<android.view.View>(R.id.fab_add_event).setOnClickListener {
+        findViewById<android.view.View>(R.id.button_add_event).setOnClickListener {
             startActivity(Intent(this, EditEventActivity::class.java))
         }
 
-        findViewById<android.view.View>(R.id.button_settings).setOnClickListener {
-            startActivity(Intent(this, SettingsActivity::class.java))
+        findViewById<android.view.View>(R.id.button_more).setOnClickListener { anchor ->
+            showMoreMenu(anchor)
         }
 
-        if (savedInstanceState == null) {
-            bottomNav.selectedItemId = R.id.nav_month
+        findViewById<android.view.View>(R.id.fab_jump_today).setOnClickListener {
+            jumpToTodayAction?.invoke()
         }
 
         requestNotificationPermissionIfNeeded()
         triggerImmediateSync()
         handleOpenEventIntent(intent)
+    }
+
+    /** 顶栏"更多"菜单:对照截图里的"搜索日程/日期跳转/日期推算/设置"四项。 */
+    private fun showMoreMenu(anchor: android.view.View) {
+        val popup = PopupMenu(this, anchor, Gravity.END)
+        popup.menu.add(0, 1, 0, "搜索日程")
+        popup.menu.add(0, 2, 1, "日期跳转")
+        popup.menu.add(0, 3, 2, "日期推算")
+        popup.menu.add(0, 4, 3, "设置")
+        popup.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                4 -> startActivity(Intent(this, SettingsActivity::class.java))
+                // 1/2/3:第一批验收范围没有包含这几个功能,如实提示暂未实现,
+                // 不装作点了有反应、实际什么都不做。
+                else -> Toast.makeText(this, "${item.title}暂未实现,留给后续批次", Toast.LENGTH_SHORT).show()
+            }
+            true
+        }
+        popup.show()
+    }
+
+    /** 月历页调用,更新顶栏"年/月"标题和右边的相对天数提示(如"12天前")。 */
+    fun setMonthTitle(mainText: String, relativeText: String?) {
+        findViewById<TextView>(R.id.text_month_title).text = mainText
+        val relativeView = findViewById<TextView>(R.id.text_relative_day)
+        if (relativeText == null) {
+            relativeView.visibility = android.view.View.GONE
+        } else {
+            relativeView.text = relativeText
+            relativeView.visibility = android.view.View.VISIBLE
+        }
+    }
+
+    /** 月历页调用,控制"回到今天"悬浮按钮的显示/隐藏。 */
+    fun setJumpTodayVisible(visible: Boolean) {
+        findViewById<android.view.View>(R.id.fab_jump_today).visibility =
+            if (visible) android.view.View.VISIBLE else android.view.View.GONE
     }
 
     override fun onNewIntent(intent: Intent) {

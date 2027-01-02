@@ -85,6 +85,11 @@ class AccountSetupViewModel(application: Application) : AndroidViewModel(applica
                 )
 
                 db.calendarAccountDao().insertAccount(account)
+                // 真机测试报告修复(P0):之前必须先配置好账户才能保存任何日程。现在允许
+                // 先本地新建(calendarAccountId 为 null),这里账户配置成功后,把所有
+                // 之前没账户可挂的本地事件一次性挂上来,并重新标记为待推送,这样下一次
+                // 同步才会真的把它们同步上去,而不是永远停留在"本地存在但从没同步过"。
+                db.eventDao().attachOrphanEventsToAccount(account.id)
                 _saveResult.postValue(Result.success(Unit))
             } catch (e: Exception) {
                 _saveResult.postValue(Result.failure(e))
