@@ -34,7 +34,7 @@ data class EventEntity(
     val location: String = "",
     val note: String = "",
 
-e 的"Muse提醒"。
+    /** 所属日历账户 ID;null 表示纯本地事件,尚未挂到任何 Radicale 账户(界面仍显示"Muse提醒")。
      *  真机测试报告修复:之前这个字段是非空的,导致用户必须先在设置里配置好 Radicale
      *  账户才能保存任何日程,App 不能单独当本地日历用。现在改成可空——本地新建时如果
      *  还没配置账户就先存 null,等用户之后在设置里配置账户时,再把这些"孤儿事件"一次性

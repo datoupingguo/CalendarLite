@@ -3,7 +3,7 @@ package com.example.calendarlite.alarm
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.media.AudioAttributes
+import android.media.AudioManager
 import android.media.RingtoneManager
 import android.net.Uri
 import androidx.core.app.NotificationManagerCompat
@@ -137,10 +137,7 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
             .setContentIntent(contentIntent)
             .setOngoing(true) // 闹钟通知不能随手一滑就消失,必须点"关闭"或"稍后"
             .setAutoCancel(false)
-            .setSound(alarmSoundUri, AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ALARM)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .build())
+            .setSound(alarmSoundUri, AudioManager.STREAM_ALARM)
             .setVibrate(longArrayOf(0, 500, 500, 500, 500))
             .addAction(0, "关闭", dismissIntent)
             .addAction(0, "稍后5分钟", snoozeIntent)

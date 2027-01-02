@@ -6,6 +6,7 @@
      的效果(见 fragment_event_detail_pager.xml 和 EventDetailPagerBottomSheet.kt)。
      时间行前面的小时钟图标是自己画的通用符号,不是从小米日历扒的素材。 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 

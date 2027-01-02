@@ -23,7 +23,7 @@ import com.example.calendarlite.ui.edit.EditEventActivity
 import com.example.calendarlite.ui.settings.SettingsActivity
 import com.example.calendarlite.ui.month.MonthViewFragment
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.lifecycleScope
+import androidx.lifecycle.lifecycleScope
 
 /**
  * 主界面:应用需求变更后只保留月历视图,不再有"月/三日"页签切换——

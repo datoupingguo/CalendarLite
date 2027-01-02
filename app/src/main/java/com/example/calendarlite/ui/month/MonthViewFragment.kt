@@ -170,7 +170,7 @@ class MonthViewFragment : Fragment() {
         }
         gridAdapter.submitDays(
             cells,
-            isExpanded = true,
+            expanded = true,
             hideOtherMonthDays = !AppSettings.getShowCrossMonthDays(requireContext())
         )
     }
